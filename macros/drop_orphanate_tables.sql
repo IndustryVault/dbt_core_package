@@ -69,25 +69,28 @@
 
     -- Execute the DROP statments above
 
+    {%- set is_dry_run = (dry_run | string | lower) == 'true' -%}
     {%- set drop_commands = run_query(cleanup_query).columns[0].values() -%}
 
     {%- if drop_commands -%}
 
         {%- for drop_command in drop_commands -%}
-
             {%- do log(drop_command, True) -%}
-
-            {%- if not dry_run -%}
+            {%- if not is_dry_run -%}
                 {%- do run_query(drop_command) -%}
                 {%- do log('Executed', True) -%}
             {%- endif -%}
-
         {%- endfor -%}
 
+        {%- if not is_dry_run -%}
+            {%- set remaining = run_query(cleanup_query).columns[0].values() -%}
+            {%- if remaining | length > 0 -%}
+                {{ exceptions.raise_compiler_error('Cleanup failed. Still present: ' ~ (remaining | join(', '))) }}
+            {%- endif -%}
+        {%- endif -%}
+
     {%- else -%}
-
         {%- do log('No relations to clean', True) -%}
-
     {%- endif -%}
 
 {%- endmacro -%}

@@ -63,7 +63,7 @@
         -- Create the DROP statments to be executed in the database
         SELECT 'DROP ' || relation_type || ' IF EXISTS ' || table_catalog || '.' ||table_schema || '.' || table_name || ';' AS drop_commands
         FROM models_to_drop
-        WHERE relation_type IS NOT NULL
+        WHERE relation_type IS NOT NULL AND LOWER(table_name) NOT IN ('date_dimension', 'date_dimension_holidays')
 
     {%- endset -%}
 
